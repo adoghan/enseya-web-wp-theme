@@ -1,6 +1,6 @@
 <?php
 if(!defined("ABSPATH"))exit;
-define("ENSEYAB_VER","1.2.0");
+define("ENSEYAB_VER","1.2.2");
 function ens_asset($f){return get_template_directory_uri()."/assets/".$f;}
 function ens_url($slug){return $slug===""?home_url("/"):home_url("/".$slug."/");}
 /* ---------- pages ---------- */
