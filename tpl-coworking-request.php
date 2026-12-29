@@ -498,6 +498,7 @@ a.cmap{text-decoration:none;transition:transform .3s,box-shadow .3s}a.cmap:hover
 .rq-steps li b{display:block;color:#fff;font-size:18px}
 .rq-steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:38px;height:38px;border-radius:12px;background:var(--lime);color:var(--dark);font-weight:800;display:grid;place-content:center}
 .rq-side .nt{font-size:14px;color:#a9c9bd;margin:0}
+.tot{border:1px dashed #b9d8cc;background:#f3f9f6;border-radius:14px;padding:16px 18px;display:grid;gap:8px;font-size:15.5px;color:var(--dark)}.tot>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.tot .tt{font-size:19px;font-weight:800;border-top:1px solid #d6e8df;padding-top:10px}.tot b{font-weight:800}.tot .tn{margin:0;font-size:13.5px;color:#5b6b66}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips label{display:block;font-weight:600;position:relative}
 .cform .chips input{position:absolute;inset:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0}
@@ -599,9 +600,13 @@ setTimeout(out,4500)})();</script></div>
    </div>
   </fieldset>
   <div class="row2">
+   <label><?php ens_t("coworking-request-f6225652"); ?><input type="number" name="offices" min="1" max="10" step="1" value="1" inputmode="numeric" required></label>
    <label><span id="mlbl"><?php ens_t("coworking-request-b31fcb48"); ?></span><input type="number" name="months" min="1" max="11" step="1" value="1" inputmode="numeric" required></label>
+   </div>
+  <div class="row2">
    <label><?php ens_t("coworking-request-d5a0d4c2"); ?><input type="date" name="start" required></label>
   </div>
+  <div class="tot" aria-live="polite"><div><span><?php ens_t("coworking-request-19682a0b"); ?></span><b><bdi id="t-unit"><?php ens_t("coworking-request-fab19abf"); ?></bdi> <em style="font-style:normal"><?php ens_t("coworking-request-a2623ac8"); ?></em></b></div><div class="tt"><span><?php ens_t("coworking-request-a826bff0"); ?></span><b><bdi id="t-sum"><?php ens_t("coworking-request-fab19abf"); ?></bdi> <em style="font-style:normal"><?php ens_t("coworking-request-a2623ac8"); ?></em></b></div><p id="t-note" class="tn"></p></div>
   <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none">
   <button class="btn btn-dark" type="submit"><?php ens_t("coworking-request-b347c255"); ?> <span class="arrow">←</span></button>
   <p class="fnote"><?php ens_t("coworking-request-df00e584"); ?></p>
@@ -644,21 +649,23 @@ var f=cf.elements,NAME=/^[\u0600-\u06FFa-zA-Z0-9\s.\-&'()]+$/;
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 var today=new Date(),mx=new Date();mx.setFullYear(mx.getFullYear()+2);f.start.min=iso(today);f.start.max=iso(mx);
 function per(){var y=f.period.value==="سنوي";if(!y){var p=document.querySelector('input[name=period]:checked');y=p&&p.value==="سنوي"}return y}
-function sync(){var y=per();f.months.value=y?12:(+f.months.value>11||+f.months.value<1?1:f.months.value);f.months.readOnly=y;f.months.max=y?12:11;document.getElementById("mlbl").textContent=tr(y?"عدد الأشهر (سنة كاملة)":"عدد الأشهر")}
+var PM=680,PY=670;function total(){var y=per(),n=Math.max(1,Math.min(10,+f.offices.value||1)),m=y?12:Math.max(1,Math.min(11,+f.months.value||1)),u=y?PY:PM,sum=u*n*m;document.getElementById("t-unit").textContent=u;document.getElementById("t-sum").textContent=sum.toLocaleString("en-US");document.getElementById("t-note").textContent=n+" "+tr("مكتب")+" × "+m+" "+tr("شهر")+" × "+u+" "+tr("ريال")+" ("+tr("السعر شامل الضريبة")+")"}
+function sync(){var y=per();f.months.value=y?12:(+f.months.value>11||+f.months.value<1?1:f.months.value);f.months.readOnly=y;f.months.max=y?12:11;document.getElementById("mlbl").textContent=tr(y?"عدد الأشهر (سنة كاملة)":"عدد الأشهر");total()}
+f.offices.addEventListener("input",function(){f.offices.value=f.offices.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,2);total()});
 [].forEach.call(document.querySelectorAll('input[name=period]'),function(r){r.addEventListener("change",sync)});
 f.phone.addEventListener("input",function(){f.phone.value=f.phone.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,10)});
-f.months.addEventListener("input",function(){f.months.value=f.months.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,2)});
+f.months.addEventListener("input",function(){setTimeout(total,0);f.months.value=f.months.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,2)});
 cf.addEventListener("submit",function(e){e.preventDefault();if(f.website.value)return;
 var errs=[],bad=[];function chk(el,ok,msg){if(!ok){errs.push(msg);bad.push(el)}}
 var v=function(n){return f[n].value.trim()};
 chk(f.name,v("name").length>=2&&NAME.test(v("name")),"الاسم مطلوب (حروف وأرقام فقط، بدون رموز)");
 chk(f.phone,/^\d{9,10}$/.test(v("phone")),"رقم الجوال أرقام فقط (9 إلى 10 أرقام)");
-var y=per(),mo=+v("months");
+var y=per(),mo=+v("months"),of=+v("offices");chk(f.offices,of>=1&&of<=10,"عدد المكاتب من 1 إلى 10");
 chk(f.months,y?mo===12:(mo>=1&&mo<=11),"عدد الأشهر غير صحيح");
 var sd=v("start");chk(f.start,/^\d{4}-\d{2}-\d{2}$/.test(sd)&&sd>=iso(today)&&sd<=iso(mx),"اختر تاريخ استئجار صحيح (من اليوم فصاعداً)");
 [].forEach.call(cf.elements,function(x){x.classList&&x.classList.remove("bad")});
 if(errs.length){bad.forEach(function(x){x.classList.add("bad")});show(false,"لم تكتمل البيانات","فضلاً صحّح الملاحظات التالية:",errs);return}
-ensSend(cf,"office",function(ok){if(ok){show(true,"تم إرسال طلبك بنجاح","شكراً لثقتك، سيتواصل معك مسؤول العقارات في أقرب وقت.");cf.reset();sync()}else show(false,"تعذّر الإرسال","حدث خطأ أثناء الإرسال، فضلاً حاول مرة أخرى بعد قليل.")})});
+ensSend(cf,"office",function(ok){if(ok){show(true,"تم استقبال طلبك","شكراً لك، تم استقبال طلبك وسيتواصل معك مسؤول العقارات في أقرب وقت.");cf.reset();sync()}else show(false,"تعذّر الإرسال","حدث خطأ أثناء الإرسال، فضلاً حاول مرة أخرى بعد قليل.")})});
 sync();
 })();
 

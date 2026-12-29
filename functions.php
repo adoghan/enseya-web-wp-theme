@@ -127,7 +127,8 @@ function ens_office($d){
   $name_re="/^[\p{Arabic}a-zA-Z0-9\s.\-&'()]+$/u";
   $g=function($k)use($d){return isset($d[$k])&&is_string($d[$k])?trim(wp_strip_all_tags($d[$k])):"";};
   $bad=function($m){return new WP_REST_Response(array("ok"=>false,"error"=>$m),422);};
-  $name=$g("name");$phone=$g("phone");$period=$g("period");$months=(int)$g("months");$start=$g("start");
+  $name=$g("name");$phone=$g("phone");$period=$g("period");$months=(int)$g("months");$start=$g("start");$offices=(int)$g("offices");
+  if($offices<1||$offices>10)return $bad("offices");
   if(mb_strlen($name)<2||mb_strlen($name)>60||!preg_match($name_re,$name))return $bad("name");
   if(!preg_match("/^\d{9,10}$/",$phone))return $bad("phone");
   if($period!=="شهري"&&$period!=="سنوي")return $bad("period");
@@ -142,12 +143,13 @@ function ens_office($d){
   $to=get_option("enseyab_office_mail","reale_state@enseyab.net");if(!is_email($to))$to="reale_state@enseyab.net";
   $end=clone $dt;$end->modify("+".$months." months");
   $e=function($v){return esc_html($v);};
-  $rows=array("الاسم"=>$name,"رقم الجوال"=>$phone,"نوع الإيجار"=>($period==="سنوي"?"سنوي":"شهري"),"المدة"=>($months===12?"12 شهراً (سنة كاملة)":$months." ".($months===1?"شهر":($months<=10?"أشهر":"شهراً"))),"تاريخ الاستئجار المقترح"=>$dt->format("Y-m-d"),"تاريخ الانتهاء التقريبي"=>$end->format("Y-m-d"));
+  $unit=$period==="سنوي"?670:680;$sum=$unit*$offices*$months;
+  $rows=array("الاسم"=>$name,"رقم الجوال"=>$phone,"نوع الإيجار"=>($period==="سنوي"?"سنوي":"شهري"),"عدد المكاتب"=>$offices,"سعر المكتب شهرياً"=>number_format($unit)." ريال","الإجمالي التقديري"=>number_format($sum)." ريال (".$offices." × ".$months." شهر × ".number_format($unit).")","المدة"=>($months===12?"12 شهراً (سنة كاملة)":$months." ".($months===1?"شهر":($months<=10?"أشهر":"شهراً"))),"تاريخ الاستئجار المقترح"=>$dt->format("Y-m-d"),"تاريخ الانتهاء التقريبي"=>$end->format("Y-m-d"));
   $tr="";foreach($rows as $k=>$v){$val=$k==="رقم الجوال"?'<a href="tel:+966'.esc_attr(ltrim($phone,"0")).'" dir="ltr" style="color:#064734;text-decoration:none">'.$e($v).'</a>':$e($v);$tr.='<tr><td style="padding:12px 16px;background:#EAF4F5;color:#064734;font-weight:bold;width:38%;border-bottom:1px solid #ffffff">'.$e($k).'</td><td style="padding:12px 16px;border-bottom:1px solid #EAF4F5;color:#1c2b27">'.$val.'</td></tr>';}
   $wa="https://wa.me/966".ltrim($phone,"0");
   $html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px;background:#f3f7f6;font-family:Tahoma,Arial,sans-serif" dir="rtl"><table role="presentation" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #dcebe6" dir="rtl"><tr><td style="background:#064734;color:#ffffff;padding:22px 24px"><div style="font-size:13px;color:#CFF433;margin-bottom:6px">من الموقع الإلكتروني - انسياب لنظم وتقنية المعلومات</div><div style="font-size:20px;font-weight:bold">طلب استئجار مكتب جديد</div></td></tr><tr><td style="padding:22px 24px 8px;color:#1c2b27;font-size:15px;line-height:1.9">إلى مسؤول العقارات، وصلك طلب استئجار جديد عبر صفحة المكاتب المشتركة في الموقع. التفاصيل:</td></tr><tr><td style="padding:8px 24px 18px"><table role="presentation" width="100%" style="border-collapse:collapse;border:1px solid #EAF4F5;border-radius:10px;font-size:15px" dir="rtl">'.$tr.'</table></td></tr><tr><td style="padding:0 24px 24px"><a href="tel:+966'.esc_attr(ltrim($phone,"0")).'" style="display:inline-block;background:#064734;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:12px;font-weight:bold;margin-left:8px">اتصال بالعميل</a><a href="'.esc_url($wa).'" style="display:inline-block;background:#4AB168;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:12px;font-weight:bold">مراسلة عبر الجوال</a></td></tr><tr><td style="padding:14px 24px;background:#EAF4F5;color:#5b6b66;font-size:12px">أُرسل تلقائياً من '.esc_html(home_url("/")).' بتاريخ '.esc_html(wp_date("Y-m-d H:i",null,new DateTimeZone("Asia/Riyadh"))).' (توقيت الرياض)</td></tr></table></body></html>';
   $text="طلب استئجار مكتب جديد\n";foreach($rows as $k=>$v)$text.=$k.": ".$v."\n";
-  $subj="[من الموقع الإلكتروني] طلب استئجار مكتب: ".$name." - ".$rows["المدة"]." - ".$dt->format("Y-m-d");
+  $subj="[من الموقع الإلكتروني] طلب استئجار مكتب: ".$name." - ".$offices." مكتب - ".$rows["المدة"]." - ".$dt->format("Y-m-d");
   $cb=function($mail)use($text){$mail->AltBody=$text;};add_action("phpmailer_init",$cb);
   $sent=wp_mail($to,$subj,$html,array("Content-Type: text/html; charset=UTF-8"));
   remove_action("phpmailer_init",$cb);
