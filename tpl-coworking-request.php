@@ -649,8 +649,9 @@ var f=cf.elements,NAME=/^[\u0600-\u06FFa-zA-Z0-9\s.\-&'()]+$/;
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 var today=new Date(),mx=new Date();mx.setFullYear(mx.getFullYear()+2);f.start.min=iso(today);f.start.max=iso(mx);
 function per(){var y=f.period.value==="سنوي";if(!y){var p=document.querySelector('input[name=period]:checked');y=p&&p.value==="سنوي"}return y}
-var PM=680,PY=670;function total(){var y=per(),n=Math.max(1,Math.min(10,+f.offices.value||1)),m=y?12:Math.max(1,Math.min(11,+f.months.value||1)),u=y?PY:PM,sum=u*n*m;document.getElementById("t-unit").textContent=u;document.getElementById("t-sum").textContent=sum.toLocaleString("en-US");document.getElementById("t-note").textContent=n+" "+tr("مكتب")+" × "+m+" "+tr("شهر")+" × "+u+" "+tr("ريال")+" ("+tr("السعر شامل الضريبة")+")"}
-function sync(){var y=per();f.months.value=y?12:(+f.months.value>11||+f.months.value<1?1:f.months.value);f.months.readOnly=y;f.months.max=y?12:11;document.getElementById("mlbl").textContent=tr(y?"عدد الأشهر (سنة كاملة)":"عدد الأشهر");total()}
+function T(x){return typeof tr==="function"?tr(x):x}
+var PM=680,PY=670;function total(){var y=per(),n=Math.max(1,Math.min(10,+f.offices.value||1)),m=y?12:Math.max(1,Math.min(11,+f.months.value||1)),u=y?PY:PM,sum=u*n*m;document.getElementById("t-unit").textContent=u;document.getElementById("t-sum").textContent=sum.toLocaleString("en-US");document.getElementById("t-note").textContent=n+" "+T("مكتب")+" × "+m+" "+T("شهر")+" × "+u+" "+T("ريال")+" ("+T("السعر شامل الضريبة")+")"}
+function sync(){var y=per();f.months.value=y?12:(+f.months.value>11||+f.months.value<1?1:f.months.value);f.months.readOnly=y;f.months.max=y?12:11;document.getElementById("mlbl").textContent=T(y?"عدد الأشهر (سنة كاملة)":"عدد الأشهر");total()}
 f.offices.addEventListener("input",function(){f.offices.value=f.offices.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,2);total()});
 [].forEach.call(document.querySelectorAll('input[name=period]'),function(r){r.addEventListener("change",sync)});
 f.phone.addEventListener("input",function(){f.phone.value=f.phone.value.replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,"").slice(0,10)});
